@@ -1,0 +1,45 @@
+services:
+  backend-api:
+    build:
+      context: ./backend
+    image: ${BACKEND_IMAGE:-flowweaver-backend}:dev
+    ports:
+      - "${BACKEND_PORT:-5001}:${BACKEND_PORT:-5001}"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      GEMINI_MODEL: ${GEMINI_MODEL}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS}
+    volumes:
+      # Mount the source code for hot-reloading
+      - ./backend:/app
+      # Mount the data directory for database persistence
+      - ./backend/data:/app/data
+      # Mount the .env file to make it accessible for dotenv
+      - ./.env:/app/.env:ro
+      # Mount the GCP credentials
+      - ${GCP_KEYFILE_HOST_PATH:-/dev/null}:/secrets/gcp.json:ro
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${BACKEND_PORT:-5001} --reload"
+  frontend-client:
+    build:
+      context: ./frontend
+      target: development
+    image: ${FRONTEND_IMAGE:-flowweaver-frontend}:dev
+    ports:
+      - "${FRONTEND_PORT:-3000}:${FRONTEND_PORT:-3000}"
+    env_file:
+      - .env
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+      NODE_ENV: ${NODE_ENV}
+      FRONTEND_PORT: ${FRONTEND_PORT:-3000}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command:
+      - /bin/sh
+      - -c
+      - |
+        npm run dev -- --host 0.0.0.0 --port ${FRONTEND_PORT:-3000}

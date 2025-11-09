@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+frontend/dist/
+backend/dist/
+
+# Env & secrets
+.env
+*.env
+frontend/.env
+backend/.env
+backend/credentials/*.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# OS files
+.DS_Store
+
+# Database
+backend/data/*.db
+
+# Python
+__pycache__/
+*.pyc
+
+# TypeScript
+*.tsbuildinfo
